@@ -23,6 +23,6 @@ import { PermissionGuard } from './permission.guard.ts';
   ],
   controllers: [AuthController],
   providers: [JwtGuard, PermissionGuard],
-  exports: [JwtGuard, PermissionGuard, JwtModule],
+  exports: [JwtGuard, PermissionGuard, JwtModule, forwardRef(() => UsersModule)],
 })
 export class AuthModule {}

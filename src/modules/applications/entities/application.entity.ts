@@ -6,6 +6,7 @@ import {
   PrimaryGeneratedColumn,
   CreateDateColumn,
   UpdateDateColumn,
+  type Relation,
 } from 'typeorm';
 import { Organization } from '../../organizations/entities/organization.entity.ts';
 
@@ -19,7 +20,7 @@ export class Application {
 
   @ManyToOne(() => Organization, { onDelete: 'CASCADE', nullable: false })
   @JoinColumn({ name: 'organization_id' })
-  organization!: Organization;
+  organization!: Relation<Organization>;
 
   @Column({ type: 'varchar', length: 255, unique: true })
   slug!: string;
