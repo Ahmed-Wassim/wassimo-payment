@@ -15,11 +15,13 @@ import { ResolutionService } from './resolution.service.ts';
 import { ReturnController } from './return.controller.ts';
 import { ExpiryService } from './expiry.service.ts';
 import { OutboxModule } from '../../outbox/outbox.module.ts';
+import { OutboundWebhooksModule } from '../webhooks/outbound/outbound-webhooks.module.ts';
 
 @Module({
   imports: [
     TypeOrmModule.forFeature([Payment, PaymentAttempt]),
     OutboxModule,
+    OutboundWebhooksModule,
     AuthModule,
     CredentialsModule,
     CurrenciesModule,

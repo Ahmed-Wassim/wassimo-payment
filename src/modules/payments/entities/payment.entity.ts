@@ -9,6 +9,10 @@ import {
 import type { PaymentStatus } from '../states.ts';
 import { PAYMENT_STATUS } from '../states.ts';
 
+export const PAYMENT_ENVIRONMENTS = ['test', 'live'] as const;
+
+export type PaymentEnvironment = (typeof PAYMENT_ENVIRONMENTS)[number];
+
 @Entity('payments')
 @Index('payments_org_reference', ['organizationId', 'reference'], {
   unique: true,
@@ -22,6 +26,9 @@ export class Payment {
 
   @Column({ name: 'application_id' })
   applicationId!: string;
+
+  @Column({ type: 'text' })
+  environment!: PaymentEnvironment;
 
   @Column()
   reference!: string;

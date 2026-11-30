@@ -14,7 +14,10 @@ import { CurrenciesService } from '../currencies/currencies.service.ts';
 import { ProviderAccountsService } from '../providers/accounts/provider-accounts.service.ts';
 import { ensureProviderAccountEligible } from '../providers/accounts/eligibility/provider-account-eligibility.ts';
 import { CreatePaymentDto } from './dto/create-payment.dto.ts';
-import { Payment } from './entities/payment.entity.ts';
+import {
+  Payment,
+  type PaymentEnvironment,
+} from './entities/payment.entity.ts';
 import { CustomersService } from '../customers/customers.service.ts';
 import { PAYMENT_STATUS } from './states.ts';
 import { toPaymentModel, type PaymentModel } from './mappers/payment.mapper.ts';
@@ -62,6 +65,7 @@ export class PaymentsService {
       const payment = await em.save(Payment, {
         organizationId: auth.organizationId,
         applicationId: auth.applicationId,
+        environment: auth.environment as PaymentEnvironment,
         reference: dto.reference,
         amountMinor: String(dto.amount_minor),
         currency: dto.currency.toUpperCase(),

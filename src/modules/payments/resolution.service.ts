@@ -22,6 +22,11 @@ import {
 } from './states.ts';
 import { PaymentsService } from './payments.service.ts';
 import { OutboxService } from '../../outbox/outbox.service.ts';
+import {
+  PAYMENT_FAILED_EVENT,
+  PAYMENT_SUCCEEDED_EVENT,
+} from '../../events/envelope.ts';
+import { WebhookDeliveryService } from '../webhooks/outbound/webhook-delivery.service.ts';
 
 @Injectable()
 export class ResolutionService {
@@ -32,6 +37,7 @@ export class ResolutionService {
     private readonly providers: ProviderAccountsService,
     private readonly factory: PaymentProviderFactory,
     private readonly outbox: OutboxService,
+    private readonly deliveries: WebhookDeliveryService,
   ) {}
 
   async resolve(auth: AuthContext, paymentId: string): Promise<Payment> {
@@ -147,12 +153,19 @@ export class ResolutionService {
         fresh.status !== PAYMENT_STATUS.SUCCEEDED
       ) {
         await this.outbox.writeSucceeded(tx, updated);
+        await this.deliveries.enqueue(tx, updated, PAYMENT_SUCCEEDED_EVENT);
       }
       if (
         outcome === PROVIDER_RESULT.FAILED &&
         current !== PAYMENT_STATUS.FAILED
       ) {
         await this.outbox.writeFailed(tx, updated, providerOutcome.failureReason);
+        await this.deliveries.enqueue(
+          tx,
+          updated,
+          PAYMENT_FAILED_EVENT,
+          providerOutcome.failureReason,
+        );
       }
 
       return updated;

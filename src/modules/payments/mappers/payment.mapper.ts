@@ -1,4 +1,7 @@
-import { Payment } from '../entities/payment.entity.ts';
+import {
+  Payment,
+  type PaymentEnvironment,
+} from '../entities/payment.entity.ts';
 import { Customer } from '../../customers/entities/customer.entity.ts';
 import { toCustomerDetails } from '../../customers/mappers/customer-details.mapper.ts';
 import type { CustomerDetails } from '../../customers/customer-details.ts';
@@ -16,6 +19,7 @@ export interface PaymentModel {
   reference: string;
   amount_minor: number;
   currency: string;
+  environment: PaymentEnvironment;
   status: string;
   status_detail: PaymentStatusDetail;
   captured_minor: number;
@@ -43,6 +47,7 @@ export function toPaymentModel(p: Payment, customer?: Customer | null): PaymentM
     reference: p.reference,
     amount_minor: Number(p.amountMinor),
     currency: p.currency,
+    environment: p.environment,
     status: p.status,
     status_detail: STATUS_DETAIL[p.status],
     captured_minor: Number(p.capturedMinor),

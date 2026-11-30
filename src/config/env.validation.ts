@@ -8,6 +8,9 @@ export interface EnvVars {
   OUTBOX_POLL_SECONDS: number;
   EXPIRY_SWEEP_SECONDS: number;
   PAYMENT_TTL_SECONDS: number;
+  WEBHOOK_DISPATCH_SECONDS: number;
+  WEBHOOK_TIMEOUT_MS: number;
+  WEBHOOK_MAX_ATTEMPTS: number;
   JWT_SECRET: string;
   ENCRYPTION_KEY?: string;
   MOCK_WEBHOOK_SECRET: string;
@@ -25,6 +28,9 @@ export const envValidationSchema = Joi.object<EnvVars, true>({
   OUTBOX_POLL_SECONDS: Joi.number().integer().min(1).default(5),
   EXPIRY_SWEEP_SECONDS: Joi.number().integer().min(1).default(60),
   PAYMENT_TTL_SECONDS: Joi.number().integer().min(1).default(1800),
+  WEBHOOK_DISPATCH_SECONDS: Joi.number().integer().min(1).default(2),
+  WEBHOOK_TIMEOUT_MS: Joi.number().integer().min(1000).default(10000),
+  WEBHOOK_MAX_ATTEMPTS: Joi.number().integer().min(1).default(8),
   JWT_SECRET: Joi.string().default('dev-jwt-secret-change-in-prod'),
   ENCRYPTION_KEY: Joi.string()
     .hex()

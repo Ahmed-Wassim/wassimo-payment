@@ -16,10 +16,11 @@ import { PermissionsModule } from './modules/permissions/permissions.module.ts';
 import { CommonModule } from './common/common.module.ts';
 import { PaymentsModule } from './modules/payments/payments.module.ts';
 import { IdempotencyModule } from './modules/idempotency/idempotency.module.ts';
-import { WebhooksModule } from './modules/webhooks/webhooks.module.ts';
+import { WebhooksModule } from './modules/webhooks/inbound/webhooks.module.ts';
 import { CustomersModule } from './modules/customers/customers.module.ts';
 import { RefundsModule } from './modules/refunds/refunds.module.ts';
 import { OutboxModule } from './outbox/outbox.module.ts';
+import { OutboundWebhooksModule } from './modules/webhooks/outbound/outbound-webhooks.module.ts';
 
 @Module({
   imports: [
@@ -51,6 +52,7 @@ import { OutboxModule } from './outbox/outbox.module.ts';
     CustomersModule,
     RefundsModule,
     OutboxModule,
+    OutboundWebhooksModule,
   ],
   controllers: [HealthController],
 })

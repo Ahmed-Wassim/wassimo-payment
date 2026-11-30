@@ -9,6 +9,11 @@ export interface AppConfig {
   broker: { url: string };
   outbox: { pollSeconds: number };
   expiry: { ttlSeconds: number; sweepSeconds: number };
+  webhooks: {
+    dispatchSeconds: number;
+    timeoutMs: number;
+    maxAttempts: number;
+  };
   jwt: { secret: string };
   encryption: { key: string | null };
   mock: { webhookSecret: string };
@@ -25,6 +30,11 @@ export function loadConfig(): AppConfig {
     broker: { url: env.RABBITMQ_URL },
     outbox: { pollSeconds: env.OUTBOX_POLL_SECONDS },
     expiry: { ttlSeconds: env.PAYMENT_TTL_SECONDS, sweepSeconds: env.EXPIRY_SWEEP_SECONDS },
+    webhooks: {
+      dispatchSeconds: env.WEBHOOK_DISPATCH_SECONDS,
+      timeoutMs: env.WEBHOOK_TIMEOUT_MS,
+      maxAttempts: env.WEBHOOK_MAX_ATTEMPTS,
+    },
     jwt: { secret: env.JWT_SECRET },
     encryption: { key: env.ENCRYPTION_KEY ?? null },
     mock: { webhookSecret: env.MOCK_WEBHOOK_SECRET },

@@ -20,6 +20,9 @@ export const PERMISSIONS = [
   // payments
   { code: 'payments:read', name: 'View payments', groupName: 'payments' },
   { code: 'payments:refund', name: 'Refund payments', groupName: 'payments' },
+  // webhooks
+  { code: 'webhooks:read', name: 'View webhook endpoints and deliveries', groupName: 'webhooks' },
+  { code: 'webhooks:manage', name: 'Manage webhook endpoints', groupName: 'webhooks' },
   // ... add more here later
 ] as const;
 
@@ -29,6 +32,7 @@ export const ORG_ADMIN_PERMISSION_GROUPS = [
   'keys',
   'members',
   'payments',
+  'webhooks',
 ] as const;
 
 export type PermissionCode = (typeof PERMISSIONS)[number]['code'];
