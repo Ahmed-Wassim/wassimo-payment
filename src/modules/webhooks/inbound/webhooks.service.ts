@@ -1,17 +1,22 @@
 import { HttpStatus, Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
-import { ApiError } from '../../common/errors/api-error.ts';
-import { OutboxService } from '../../outbox/outbox.service.ts';
+import { ApiError } from '../../../common/errors/api-error.ts';
+import {
+  PAYMENT_FAILED_EVENT,
+  PAYMENT_SUCCEEDED_EVENT,
+} from '../../../events/envelope.ts';
+import { OutboxService } from '../../../outbox/outbox.service.ts';
+import { WebhookDeliveryService } from '../outbound/webhook-delivery.service.ts';
 import {
   ProviderResult,
   PROVIDER_RESULT,
-} from '../providers/integrations/adapter.ts';
-import { PaymentProviderFactory } from '../providers/integrations/payment-provider.factory.ts';
-import { attemptTransition } from '../payments/attempt-states.ts';
-import { PaymentAttempt } from '../payments/entities/payment-attempt.entity.ts';
-import { Payment } from '../payments/entities/payment.entity.ts';
-import { PAYMENT_STATUS, transition } from '../payments/states.ts';
+} from '../../providers/integrations/adapter.ts';
+import { PaymentProviderFactory } from '../../providers/integrations/payment-provider.factory.ts';
+import { attemptTransition } from '../../payments/attempt-states.ts';
+import { PaymentAttempt } from '../../payments/entities/payment-attempt.entity.ts';
+import { Payment } from '../../payments/entities/payment.entity.ts';
+import { PAYMENT_STATUS, transition } from '../../payments/states.ts';
 import {
   WEBHOOK_EVENT_STATUS,
   WEBHOOK_INGEST_STATUS,
@@ -19,7 +24,7 @@ import {
   WebhookEventStatus,
   WebhookIngestStatus,
 } from './entities/webhook-event.entity.ts';
-import { findAttemptForProvider } from '../providers/integrations/provider-attempt.lookup.ts';
+import { findAttemptForProvider } from '../../providers/integrations/provider-attempt.lookup.ts';
 
 @Injectable()
 export class WebhooksService {
@@ -30,6 +35,7 @@ export class WebhooksService {
     private readonly attempts: Repository<PaymentAttempt>,
     private readonly factory: PaymentProviderFactory,
     private readonly outbox: OutboxService,
+    private readonly deliveries: WebhookDeliveryService,
   ) {}
 
   async ingest(
@@ -213,8 +219,15 @@ export class WebhooksService {
         const updated = await tx.findOneByOrFail(Payment, { id: payment.id });
         if (target === PROVIDER_RESULT.SUCCEEDED) {
           await this.outbox.writeSucceeded(tx, updated);
+          await this.deliveries.enqueue(tx, updated, PAYMENT_SUCCEEDED_EVENT);
         } else {
           await this.outbox.writeFailed(tx, updated, failureReason);
+          await this.deliveries.enqueue(
+            tx,
+            updated,
+            PAYMENT_FAILED_EVENT,
+            failureReason,
+          );
         }
       }
 
