@@ -16,6 +16,7 @@ export interface AppConfig {
   };
   jwt: { secret: string };
   encryption: { key: string | null };
+  superadmin: { email: string | null; password: string | null };
   mock: { webhookSecret: string };
 }
 
@@ -37,6 +38,10 @@ export function loadConfig(): AppConfig {
     },
     jwt: { secret: env.JWT_SECRET },
     encryption: { key: env.ENCRYPTION_KEY ?? null },
+    superadmin: {
+      email: env.SUPERADMIN_EMAIL || null,
+      password: env.SUPERADMIN_PASSWORD || null,
+    },
     mock: { webhookSecret: env.MOCK_WEBHOOK_SECRET },
   };
 }

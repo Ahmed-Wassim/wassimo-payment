@@ -13,6 +13,8 @@ export interface EnvVars {
   WEBHOOK_MAX_ATTEMPTS: number;
   JWT_SECRET: string;
   ENCRYPTION_KEY?: string;
+  SUPERADMIN_EMAIL?: string;
+  SUPERADMIN_PASSWORD?: string;
   MOCK_WEBHOOK_SECRET: string;
   APP_URL: string;
   OTEL_EXPORTER_OTLP_ENDPOINT?: string;
@@ -36,6 +38,8 @@ export const envValidationSchema = Joi.object<EnvVars, true>({
     .hex()
     .length(64)
     .when('ENV', { is: 'prod', then: Joi.required(), otherwise: Joi.optional() }),
+  SUPERADMIN_EMAIL: Joi.string().email().allow('').optional(),
+  SUPERADMIN_PASSWORD: Joi.string().min(8).allow('').optional(),
   MOCK_WEBHOOK_SECRET: Joi.string().min(1).default('mock-dev-secret'),
   APP_URL: Joi.string().uri().default('http://localhost:9053'),
   OTEL_EXPORTER_OTLP_ENDPOINT: Joi.string().uri().allow('').optional(),
