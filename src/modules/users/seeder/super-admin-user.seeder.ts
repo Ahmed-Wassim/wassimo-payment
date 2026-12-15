@@ -20,16 +20,18 @@ export class SuperAdminUserSeeder {
   async seed() {
     this.logger.log('Seeding platform admin...');
 
-    const { email: configuredEmail, password: configuredPassword } =
-      this.cfg.superadmin;
-    if (this.cfg.app.env === 'prod' && (!configuredEmail || !configuredPassword)) {
-      throw new Error(
-        'SUPERADMIN_EMAIL and SUPERADMIN_PASSWORD are required when ENV=prod',
+    const { email, password } = this.cfg.superadmin;
+    if (!email || !password) {
+      if (this.cfg.app.env === 'prod') {
+        throw new Error(
+          'SUPERADMIN_EMAIL and SUPERADMIN_PASSWORD are required when ENV=prod',
+        );
+      }
+      this.logger.warn(
+        'SUPERADMIN_EMAIL/SUPERADMIN_PASSWORD not set; skipping platform admin seed',
       );
+      return;
     }
-
-    const email = configuredEmail ?? 'superadmin@wassimo.local';
-    const password = configuredPassword ?? 'password';
 
     const user = await this.userRepo.findOneBy({ email });
     if (!user) {
