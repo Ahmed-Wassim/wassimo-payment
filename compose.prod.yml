@@ -1,0 +1,33 @@
+services:
+  payment-api:
+    image: wassimo-payment:${IMAGE_TAG:?set IMAGE_TAG}
+    container_name: payment-api
+    restart: unless-stopped
+    stop_grace_period: 30s
+    env_file:
+      - .env
+    environment:
+      PORT: "8080"
+    networks:
+      - proxy
+      - payment-internal
+      - payment-db
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:8080/ready || exit 1"]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+networks:
+  proxy:
+    external: true
+  payment-internal:
+    external: true
+  payment-db:
+    external: true

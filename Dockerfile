@@ -6,6 +6,10 @@ RUN npm ci
 COPY . .
 RUN npm run build
 
+# ---- migrate ----
+FROM build AS migrate
+CMD ["npm", "run", "migration:run"]
+
 # ---- run ----
 FROM node:24-alpine
 WORKDIR /app
