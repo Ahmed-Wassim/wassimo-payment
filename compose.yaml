@@ -40,7 +40,10 @@ services:
   payment-prod:
     build: { context: ., dockerfile: Dockerfile }
     ports: ["9063:8080"]
-    env_file: [.env, .env.prod]
+    env_file:
+      - path: .env
+      - path: .env.prod
+        required: false
     environment:
       - OTEL_EXPORTER_OTLP_ENDPOINT=http://aspire-dashboard:18889
     depends_on:
